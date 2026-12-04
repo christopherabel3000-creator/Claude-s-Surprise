@@ -16,7 +16,7 @@ The world is a ring of floating islands held together by living stone bridges, t
   - **The Warden** moves enemies: push, pull, swap, and slam them into walls, into each other, and into the Hollow.
   - **The Duelist** moves himself: a 2-tile free step, vaults, dashes, and Momentum that his finishing moves spend.
   - **The Emberwitch** changes the tiles: lobs firebombs, sets the span alight, and burns enemies down from range.
-- About 110 cards, 37 relics, 12 tonics, 33 enemies including 9 elites and 3 bosses (one with two phases), 17 events.
+- 112 cards, 39 relics, 12 tonics, 36 enemy types including 10 elites and 3 bosses (one with two phases), 43 battle layouts and 17 events.
 - A three-act journey on a branching map: battles, elites, mysteries, camps, peddlers, caches and bosses.
 - An exact forecast: every turn the game tells you how much damage you will take if you end your turn now, and every target choice says what will happen before you commit.
 - Depths 1 to 10 for extra challenge, plus a Gentle mode. Seeded journeys you can share.
