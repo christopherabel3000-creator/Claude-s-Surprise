@@ -27,6 +27,7 @@
   }
   const li = (s) => `<li>${s}</li>`;
   const heroName = () => HS.HEROES[G.hero].name;
+  const heroMid = () => HS.HEROES[G.hero].name.replace(/^The /, 'the ');
   function runBar() {
     const tonics = G.tonics.filter((t) => t).map((t) => HS.TONICS[t].name);
     return `<p class="runbar">${esc(HS.HEROES[G.hero].short)}. ${G.hp} of ${G.maxHp} HP. ${G.gold} gold. Deck of ${G.deck.length} cards. ${HS.plural(G.relics.length, 'relic')}.${tonics.length ? ' Tonics: ' + esc(tonics.join(', ')) + '.' : ''}</p>`;
@@ -500,7 +501,7 @@
     if (UI.endNews) s += `<p class="news">${esc(UI.endNews)}</p>`;
     if (won) {
       const l = HS.LORE.find((k) => k.id === 'l12');
-      s += `<p>${esc(l.text)}</p><p>${esc(HS.HEROES[G.hero].epilogue)}</p><p>You have won the journey as ${esc(heroName())}${G.depth > 0 ? ` at depth ${G.depth}` : G.depth < 0 ? ' on Gentle' : ''}.${G.depth >= 0 && G.depth < 10 ? ` Depth ${Math.min(10, G.depth + 1)} is now open for this hero.` : ''}</p>`;
+      s += `<p>${esc(l.text)}</p><p>${esc(HS.HEROES[G.hero].epilogue)}</p><p>You have won the journey as ${esc(heroMid())}${G.depth > 0 ? ` at depth ${G.depth}` : G.depth < 0 ? ' on Gentle' : ''}.${G.depth >= 0 && G.depth < 10 ? ` Depth ${Math.min(10, G.depth + 1)} is now open for this hero.` : ''}</p>`;
     } else s += `<p>You fell in act ${G.act} to ${esc(G.killedBy || 'the Hollow')}.</p>`;
     s += `<h2>Your journey</h2><ul class="list stats">${li(`Score: ${HS.score(G, won)}`)}${li(`Floors crossed: ${st.floors}`)}${li(`Enemies defeated: ${st.kills}, of which ${st.falls} fell into the Hollow`)}${li(`Elites defeated: ${st.elites}. Bosses defeated: ${st.bosses}`)}${li(`Damage dealt: ${st.dealt}. Damage taken: ${st.taken}`)}${li(`Cards played: ${st.cards}. Tonics drunk: ${st.tonics}`)}${li(`Final deck: ${G.deck.length} cards. Relics: ${G.relics.map((r) => HS.RELICS[r.id].name).join(', ')}`)}</ul>`;
     if (G.lore.length) s += `<p>Chronicle pages found on this journey: ${esc(G.lore.map((id) => HS.LORE.find((l) => l.id === id).title).join(', '))}.</p>`;

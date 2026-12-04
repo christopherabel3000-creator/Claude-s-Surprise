@@ -41,5 +41,6 @@ Plain HTML, CSS and JavaScript with no build step. Open `index.html` through any
 - `js/run.js`: the journey (map, rewards, peddler, camp, events, saving, progress)
 - `js/ui.js`, `js/audio.js`, `style.css`: the screens and sounds
 - `tools/sim.js`: a bot that plays whole journeys headless to find bugs and check balance. Run `node tools/sim.js 20` for 20 journeys per hero.
+- `tools/coverage.js`: plays every card on every target, every tonic, every enemy move in every battle, and every event choice. Run `node tools/coverage.js`.
 
 See `DESIGN.md` for the full design.
