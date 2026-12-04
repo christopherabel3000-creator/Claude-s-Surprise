@@ -27,10 +27,10 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
 
   // ======================= ACT 1: THE OUTER SPANS =======================
   foe({ id: 'fogling', name: 'Fogling', act: 1, hp: [11, 14], speed: 1, move: 'approach', desc: 'A scrap of hungry fog with too many teeth.',
-    moves: { nip: { name: 'Nip', kind: 'melee', dmg: 5 }, hiss: { name: 'Hiss', kind: 'block', block: 5 } },
+    moves: { nip: { name: 'Nip', kind: 'melee', dmg: 6 }, hiss: { name: 'Hiss', kind: 'block', block: 5 } },
     ai: (e, x) => (x.last(e) === 'hiss' ? 'nip' : x.chance(0.8) ? 'nip' : 'hiss') });
   foe({ id: 'scavenger', name: 'Span Scavenger', act: 1, hp: [20, 24], speed: 1, move: 'approach', desc: 'A bridge-thief who knows exactly where the edge is, and likes to shove travellers toward it.',
-    moves: { stab: { name: 'Stab', kind: 'melee', dmg: 7 }, shove: { name: 'Shove', kind: 'melee', dmg: 4, push: 2 } },
+    moves: { stab: { name: 'Stab', kind: 'melee', dmg: 8 }, shove: { name: 'Shove', kind: 'melee', dmg: 5, push: 2 } },
     ai: (e, x) => {
       if (x.last(e) === 'shove') return 'stab';
       const d = x.dirTo(e, x.hero);
@@ -38,23 +38,23 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
       return (edge && x.dist(e, x.hero) <= 2) || x.chance(0.25) ? 'shove' : 'stab';
     } });
   foe({ id: 'crow', name: 'Carrion Crow', act: 1, hp: [12, 15], speed: 3, move: 'approach', traits: ['flying'], desc: 'Rides the updrafts of the Hollow. Flies over anything and cannot fall.',
-    moves: { peck: { name: 'Peck', kind: 'melee', dmg: 3, hits: 2 }, circle: { name: 'Circle', kind: 'block', block: 5 } },
+    moves: { peck: { name: 'Peck', kind: 'melee', dmg: 4, hits: 2 }, circle: { name: 'Circle', kind: 'block', block: 5 } },
     ai: (e, x) => (x.last(e) === 'peck' && x.chance(0.35) ? 'circle' : 'peck') });
   foe({ id: 'archer', name: 'Rust Archer', act: 1, hp: [15, 18], speed: 1, move: 'kite', desc: 'Keeps its distance. Its arrows hit the first unit in their line, friend or foe. With no clear shot, it arcs a volley onto your tile instead.',
-    moves: { shoot: { name: 'Shoot', kind: 'shot', dmg: 6, range: 5 }, volley: { name: 'Volley', kind: 'lob', dmg: 5 } },
+    moves: { shoot: { name: 'Shoot', kind: 'shot', dmg: 7, range: 5 }, volley: { name: 'Volley', kind: 'lob', dmg: 6 } },
     ai: (e, x) => (x.clearShot(e, 5) ? 'shoot' : 'volley') });
   foe({ id: 'shieldbearer', name: 'Shieldbearer', act: 1, hp: [26, 30], speed: 1, move: 'approach', traits: ['steadfast'], desc: 'A wall of rusted iron. It cannot be pushed, pulled or swapped, and its body blocks attacks aimed past it.',
-    moves: { wall: { name: 'Shield Up', kind: 'block', block: 9, allies: 4 }, bash: { name: 'Bash', kind: 'melee', dmg: 7, push: 1 } },
+    moves: { wall: { name: 'Shield Up', kind: 'block', block: 9, allies: 4 }, bash: { name: 'Bash', kind: 'melee', dmg: 8, push: 1 } },
     pattern: ['wall', 'bash'] });
   foe({ id: 'hound', name: 'Hollow Hound', act: 1, hp: [17, 20], speed: 2, move: 'approach', desc: 'Fast and low. From a distance it pounces, leaping over anything in its way.',
-    moves: { bite: { name: 'Bite', kind: 'melee', dmg: 6 }, pounce: { name: 'Pounce', kind: 'special', dmg: 8, desc: (e, x, dm) => `Pounce: leaps up to 4 tiles over anything to land beside you, and bites for ${dm}.` } },
+    moves: { bite: { name: 'Bite', kind: 'melee', dmg: 7 }, pounce: { name: 'Pounce', kind: 'special', dmg: 9, desc: (e, x, dm) => `Pounce: leaps up to 4 tiles over anything to land beside you, and bites for ${dm}.` } },
     ai: (e, x) => (x.dist(e, x.hero) >= 3 && x.last(e) !== 'pounce' ? 'pounce' : 'bite'),
     special: { pounce(e, x, it, pre) { leapAttack(e, x, it, pre, 4); } } });
   foe({ id: 'tosser', name: 'Ash Tosser', act: 1, hp: [14, 17], speed: 1, move: 'kite', desc: 'Lobs pots of burning pitch onto the tile you stand on. Step off before they land.',
-    moves: { pot: { name: 'Firepot', kind: 'lob', dmg: 7, fire: 2 }, scurry: { name: 'Scurry', kind: 'block', block: 6 } },
+    moves: { pot: { name: 'Firepot', kind: 'lob', dmg: 8, fire: 2 }, scurry: { name: 'Scurry', kind: 'block', block: 6 } },
     pattern: ['pot', 'pot', 'scurry'] });
   foe({ id: 'hookman', name: 'Hookman', act: 1, hp: [22, 25], speed: 1, move: 'hold', desc: 'Stands its ground and drags travellers in with a long iron hook, up to 4 tiles.',
-    moves: { hook: { name: 'Hook', kind: 'hook', dmg: 3, pull: 2, range: 4 }, gut: { name: 'Gut', kind: 'melee', dmg: 9 }, brace: { name: 'Brace', kind: 'block', block: 7 } },
+    moves: { hook: { name: 'Hook', kind: 'hook', dmg: 3, pull: 2, range: 4 }, gut: { name: 'Gut', kind: 'melee', dmg: 10 }, brace: { name: 'Brace', kind: 'block', block: 7 } },
     ai: (e, x) => (x.inMelee(e, x.hero) ? 'gut' : x.clearShot(e, 4) ? 'hook' : 'brace') });
 
   foe({ id: 'ogre', name: 'Gorran the Toll-Ogre', tier: 'elite', act: 1, hp: [74, 78], speed: 1, move: 'approach', traits: ['heavy'], desc: 'Heavy: pushes and pulls move it one tile less. Its club smashes the tile you stand on and splashes the tiles beside it.',
@@ -63,8 +63,8 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
   foe({ id: 'fogmother', name: 'The Fogmother', tier: 'elite', act: 1, hp: [60, 64], speed: 1, move: 'hold', traits: ['flying'], desc: 'A drifting mass of fog that gives birth to Foglings. She cannot fall.',
     moves: { birth: { name: 'Birth', kind: 'summon', unit: 'fogling', count: 2 }, mist: { name: 'Shrouding Mist', kind: 'block', block: 8, allies: 6 }, lash: { name: 'Lash', kind: 'reach', dmg: 11, range: 2 }, wail: { name: 'Wail', kind: 'debuff', status: 'weak', amt: 2 } },
     ai: (e, x) => { if (x.foes().length < 3 && x.last(e) !== 'birth') return 'birth'; if (x.dist(e, x.hero) <= 2) return 'lash'; return x.last(e) === 'mist' ? 'wail' : 'mist'; } });
-  foe({ id: 'sentinel', name: 'Twin Sentinel', tier: 'elite', act: 1, hp: [36, 40], speed: 1, move: 'hold', traits: ['steadfast'], desc: 'Ancient guardians bolted to the span. Their beams strike every unit in a line, up to 6 tiles.',
-    moves: { beam: { name: 'Beam', kind: 'pierce', dmg: 9, range: 6 }, charge: { name: 'Recharge', kind: 'block', block: 10 } },
+  foe({ id: 'sentinel', name: 'Twin Sentinel', tier: 'elite', act: 1, hp: [36, 40], speed: 1, move: 'hold', traits: ['steadfast'], desc: 'Ancient guardians bolted to either end of the gate. Their beams strike every unit in a line, up to 4 tiles, so the middle of the gate is covered by both.',
+    moves: { beam: { name: 'Beam', kind: 'pierce', dmg: 9, range: 4 }, charge: { name: 'Recharge', kind: 'block', block: 10 } },
     ai: (e, x) => x.cycle(e, e.letter === 'B' ? ['charge', 'beam', 'beam'] : ['beam', 'charge', 'beam']) });
 
   foe({ id: 'tollknight', name: 'The Toll Knight', tier: 'boss', act: 1, hp: [150, 150], speed: 1, move: 'approach', traits: ['heavy'], desc: 'A fallen Warden who collects a toll in blood. Heavy. When badly wounded, he calls his debtors.',
@@ -78,7 +78,7 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
     } });
 
   // ======================= ACT 2: THE CINDER ARCHES =======================
-  foe({ id: 'cultist', name: 'Pyre Cultist', act: 2, hp: [30, 34], speed: 1, move: 'kite', traits: ['fireproof'], desc: 'Believes fire will save the bridges. Fireproof: burning tiles do not hurt it.',
+  foe({ id: 'cultist', name: 'Pyre Cultist', act: 2, hp: [28, 32], speed: 1, move: 'kite', traits: ['fireproof'], desc: 'Believes fire will save the bridges. Fireproof: burning tiles do not hurt it.',
     moves: { bolt: { name: 'Cinder Bolt', kind: 'shot', dmg: 8, range: 5, status: 'burn', amt: 2 }, chant: { name: 'Chant of Ash', kind: 'buff', str: 1, all: true }, kindle: { name: 'Kindle the Path', kind: 'lob', dmg: 4, fire: 3 } },
     ai: (e, x) => { if (x.last(e) !== 'chant' && x.chance(0.25)) return 'chant'; return x.clearShot(e, 5) ? 'bolt' : 'kindle'; } });
   foe({ id: 'lancer', name: 'Bone Lancer', act: 2, hp: [34, 38], speed: 1, move: 'approach', traits: ['heavy'], desc: 'Its lance reaches 2 tiles, even past an ally. Heavy.',
@@ -89,7 +89,7 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
     ai: (e, x) => { const l = x.last(e); if (l !== 'fade' && x.chance(0.25)) return 'fade'; if (l === 'touch' && x.chance(0.3)) return 'wail'; return 'touch'; },
     special: { fade(e, x, it, pre) { x.approach(e, 1); e.st.evasion = Math.max(st(e, 'evasion'), 1); x.log(`${pre} It fades, and will dodge the next hit.`); } } });
   foe({ id: 'sentry', name: 'Clockwork Sentry', act: 2, hp: [40, 44], speed: 1, move: 'hold', traits: ['steadfast'], desc: 'A bolted-down turret. Its beam hits every unit in its line, up to 6 tiles, friend or foe.',
-    moves: { beam: { name: 'Arc Beam', kind: 'pierce', dmg: 8, range: 6 }, overclock: { name: 'Overclock', kind: 'buff', str: 2 }, reset: { name: 'Reset', kind: 'block', block: 12 } },
+    moves: { beam: { name: 'Arc Beam', kind: 'pierce', dmg: 7, range: 6 }, overclock: { name: 'Overclock', kind: 'buff', str: 2 }, reset: { name: 'Reset', kind: 'block', block: 12 } },
     pattern: ['beam', 'overclock', 'beam', 'reset'] });
   foe({ id: 'leech', name: 'Mire Leech', act: 2, hp: [26, 30], speed: 2, move: 'approach', desc: 'Latches on and roots you in place, then drinks.',
     moves: { latch: { name: 'Latch', kind: 'melee', dmg: 5, status: 'rooted', amt: 1 }, drain: { name: 'Drain', kind: 'melee', dmg: 7, drain: true } },
@@ -201,25 +201,25 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
   foe({ id: 'g_blade', name: 'Ghost of the Blade', tier: 'elite', act: 3, hp: [40, 44], speed: 2, move: 'approach', desc: 'One of the three first Wardens. Quick and relentless.',
     moves: { flurry: { name: 'Flurry', kind: 'melee', dmg: 5, hits: 3 }, lunge: { name: 'Lunge', kind: 'melee', dmg: 13 } }, pattern: ['flurry', 'lunge'] });
 
-  foe({ id: 'lamplighter', name: 'The Last Lamplighter', tier: 'boss', act: 3, hp: [190, 190], speed: 1, move: 'approach', desc: 'The First Warden, who lit the Keystone a thousand years ago. She has decided to let it go out.',
+  foe({ id: 'lamplighter', name: 'The Last Lamplighter', tier: 'boss', act: 3, hp: [180, 180], speed: 1, move: 'approach', desc: 'The First Warden, who lit the Keystone a thousand years ago. She has decided to let it go out.',
     moves: {
-      swing: { name: 'Lantern Swing', kind: 'melee', dmg: 14, push: 2 },
+      swing: { name: 'Lantern Swing', kind: 'melee', dmg: 13, push: 2 },
       light: { name: 'Light the Way', kind: 'lob', dmg: 16, splash: 5, fire: 3 },
       word: { name: 'A Gentle Word', kind: 'debuff', status: 'weak', amt: 2, card: 'c_vertigo' },
-      hold: { name: 'Hold the Line', kind: 'special', desc: () => 'Hold the Line: gains 20 block and raises a Keystone Shard.' },
+      hold: { name: 'Hold the Line', kind: 'special', desc: () => 'Hold the Line: gains 16 block and raises a Keystone Shard.' },
     },
     ai: (e, x) => { const n = e.mem.n || 0; e.mem.n = n + 1; let k = ['light', 'swing', 'word', 'light', 'swing', 'hold'][n % 6]; if (k === 'swing' && x.dist(e, x.hero) > 2) k = 'light'; return k; },
-    special: { hold(e, x, it, pre) { x.gainBlock(e, 20, true); const n = x.summon(e, 'shard', 1); x.log(`${pre} She gains 20 block${n ? ', and a Keystone Shard rises from the span' : ''}.`, { sfx: 'summon' }); } },
+    special: { hold(e, x, it, pre) { x.gainBlock(e, 16, true); const n = x.summon(e, 'shard', 1); x.log(`${pre} She gains 16 block${n ? ', and a Keystone Shard rises from the span' : ''}.`, { sfx: 'summon' }); } },
     phases: [null, {
-      name: 'The Hollow Heart', hp: [230, 230], speed: 1, move: 'hold', traits: ['steadfast'],
+      name: 'The Hollow Heart', hp: [210, 210], speed: 1, move: 'hold', traits: ['steadfast'],
       desc: 'What is left when the last light goes out. It cannot be moved, and it drags the whole span toward itself.',
       phaseText: 'The lantern gutters out. In the dark, something vast opens its eyes. The Hollow Heart rises.',
       moves: {
         blast: { name: 'Hollow Blast', kind: 'pierce', dmg: 15, range: 9 },
         embrace: { name: 'Embrace the Dark', kind: 'special', desc: () => 'Embrace the Dark: drags every unit 2 tiles toward it.' },
-        beat: { name: 'Heartbeat', kind: 'buff', str: 3, block: 15 },
+        beat: { name: 'Heartbeat', kind: 'buff', str: 2, block: 12 },
         unmake: { name: 'Unmake', kind: 'special', desc: () => 'Unmake: both ends of the span crumble.' },
-        crush: { name: 'Crush', kind: 'melee', dmg: 18 },
+        crush: { name: 'Crush', kind: 'melee', dmg: 14 },
       },
       ai: (e, x) => { const n = e.mem.n2 || 0; e.mem.n2 = n + 1; let k = ['blast', 'embrace', 'beat', 'blast', 'unmake'][n % 5]; if (k === 'blast' && x.dist(e, x.hero) <= 1 && n % 2) k = 'crush'; return k; },
       special: {

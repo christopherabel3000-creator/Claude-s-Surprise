@@ -91,7 +91,8 @@
   // ---------- title ----------
   function renderTitle() {
     const found = HS.LORE.filter((l) => P.lore[l.id]).length;
-    let s = `<main class="title"><h1 tabindex="-1">Hollowspan</h1>
+    const art = '<div class="art" aria-hidden="true">' + [0, 1, 1, 0, 1, 2, 1, 1, 0].map((k) => `<span class="a${k}"></span>`).join('') + '</div>';
+    let s = `<main class="title">${art}<h1 tabindex="-1">Hollowspan</h1>
       <p class="tag">A tactical card game fought on a single line of tiles, at the edge of a falling world.</p>`;
     s += '<div class="col">';
     if (G && G.screen !== 'over') s += btn('continue', `Continue: ${HS.HEROES[G.hero].name}, act ${G.act}, ${G.hp} of ${G.maxHp} HP`, { cls: 'primary' });
@@ -133,6 +134,7 @@
     if (p.depth > 0) s += `<p>Rules in play: ${esc(HS.depthSummary(p.depth).join(' '))}</p>`;
     s += `<h2>Seed</h2><p>Optional. Two journeys with the same seed have the same maps, battles and rewards, so you can share a challenge with a friend.</p>
       <label class="field" for="seed">Seed <input id="seed" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(p.seed)}"></label>
+      <div class="row">${btn('daily', "Use today's seed")}</div>
       <div class="row">${btn('begin', 'Begin the journey', { cls: 'primary' })}${btn('unpick', 'Choose a different hero')}</div></main>`;
     return s;
   }
@@ -498,7 +500,7 @@
     if (UI.endNews) s += `<p class="news">${esc(UI.endNews)}</p>`;
     if (won) {
       const l = HS.LORE.find((k) => k.id === 'l12');
-      s += `<p>${esc(l.text)}</p><p>You have won the journey as ${esc(heroName())}${G.depth > 0 ? ` at depth ${G.depth}` : G.depth < 0 ? ' on Gentle' : ''}.${G.depth >= 0 && G.depth < 10 ? ` Depth ${Math.min(10, G.depth + 1)} is now open for this hero.` : ''}</p>`;
+      s += `<p>${esc(l.text)}</p><p>${esc(HS.HEROES[G.hero].epilogue)}</p><p>You have won the journey as ${esc(heroName())}${G.depth > 0 ? ` at depth ${G.depth}` : G.depth < 0 ? ' on Gentle' : ''}.${G.depth >= 0 && G.depth < 10 ? ` Depth ${Math.min(10, G.depth + 1)} is now open for this hero.` : ''}</p>`;
     } else s += `<p>You fell in act ${G.act} to ${esc(G.killedBy || 'the Hollow')}.</p>`;
     s += `<h2>Your journey</h2><ul class="list stats">${li(`Score: ${HS.score(G, won)}`)}${li(`Floors crossed: ${st.floors}`)}${li(`Enemies defeated: ${st.kills}, of which ${st.falls} fell into the Hollow`)}${li(`Elites defeated: ${st.elites}. Bosses defeated: ${st.bosses}`)}${li(`Damage dealt: ${st.dealt}. Damage taken: ${st.taken}`)}${li(`Cards played: ${st.cards}. Tonics drunk: ${st.tonics}`)}${li(`Final deck: ${G.deck.length} cards. Relics: ${G.relics.map((r) => HS.RELICS[r.id].name).join(', ')}`)}</ul>`;
     if (G.lore.length) s += `<p>Chronicle pages found on this journey: ${esc(G.lore.map((id) => HS.LORE.find((l) => l.id === id).title).join(', '))}.</p>`;
@@ -713,6 +715,14 @@
   A.confirmnew = () => { if (G && G.screen !== 'over') { G.killedBy = 'abandonment'; HS.endRun(G, false); } G = null; UI.view = null; UI.confirmedNew = true; A.newrun(); };
   A.totitle = () => { UI.mode = 'title'; UI.view = null; if (G && G.screen === 'over') G = null; render(); };
   A.pickhero = (d) => { UI.prep.hero = d.h; UI.prep.depth = Math.min(0, P.heroes[d.h].maxDepth); render(); };
+  A.daily = () => {
+    const d = new Date();
+    const v = `daily-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const el = $('#seed');
+    if (el) el.value = v;
+    UI.prep.seed = v;
+    say(`Seed set to ${v}. Everyone who plays this hero and depth today gets the same journey.`);
+  };
   A.unpick = () => { UI.prep.hero = null; UI.focus = null; render(); };
   A.depth = (d) => { UI.prep.seed = ($('#seed') || {}).value || ''; UI.prep.depth = parseInt(d.d, 10); render(); };
   A.begin = () => {

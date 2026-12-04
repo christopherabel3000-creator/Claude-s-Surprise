@@ -316,6 +316,7 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
       e.block = 0;
       e.st = {};
       e.hist = [];
+      e.picks = 0;
       this.log(d.phaseText || `${e.name} rises again.`, { sfx: 'boss' });
       if (d.start) d.start(e, this);
       e.intent = this.pickIntent(e);
@@ -599,6 +600,7 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
       if (d.unplayable) return { ok: false, why: 'Unplayable.' };
       const k = this.cost(c);
       if (k !== 'X' && k > this.S.energy) return { ok: false, why: `Needs ${k} energy. You have ${this.S.energy}.` };
+      if (k === 'X' && this.S.energy < 1) return { ok: false, why: 'Needs at least 1 energy.' };
       if (d.moves && st(this.hero, 'rooted')) return { ok: false, why: 'You are Rooted and cannot move.' };
       if (d.req) { const why = d.req(this, c); if (why) return { ok: false, why }; }
       if (HS.cardTarget(d, c.up) !== 'none' && !this.options(i).length) return { ok: false, why: d.noTarget || 'No target in reach.' };
@@ -746,7 +748,8 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
       if (p && p.onGain) p.onGain(this, this.hero.st[k]);
     }
     healHero(n) { const h = this.heal(this.hero, n); this.log(`You heal ${h}.`, { sfx: 'heal' }); return h; }
-    pinned(u) { // nothing open behind it (wall, edge, gap or another unit)
+    pinned(u) { // nothing open behind it (wall, edge, gap or another unit), or it can't be moved at all
+      if (this.steadfast(u)) return true;
       const d = this.dirTo(this.hero, u);
       const b = u.pos + d;
       return !this.free(b);
@@ -851,7 +854,7 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
 
     // ---------- enemies ----------
     clearShot(e, range) { const u = this.firstUnit(e.pos, this.dirTo(e, this.hero), range); return u === this.hero; }
-    cycle(e, pat) { return pat[e.hist.length % pat.length]; }
+    cycle(e, pat) { return pat[(e.picks || 0) % pat.length]; }
     last(e) { return e.hist[e.hist.length - 1]; }
     pickIntent(e) {
       const d = this.def(e);
@@ -863,6 +866,7 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
       if (m.kind === 'lob' || m.kind === 'smash' || m.tileLock) it.tile = m.tileFn ? m.tileFn(e, this) : this.hero.pos;
       if (m.kind === 'charge') it.dir = this.dirTo(e, this.hero) || 1;
       e.hist.push(key);
+      e.picks = (e.picks || 0) + 1;
       if (e.hist.length > 12) e.hist.splice(0, e.hist.length - 12);
       return it;
     }

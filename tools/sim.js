@@ -26,7 +26,7 @@ function scoreState(G2, hp0) {
   const foes = G2.combat.enemies.filter((e) => e.hp > 0 && e.pos !== null);
   const h = G2.combat.hero.pos;
   const near = foes.length ? Math.min(...foes.map((e) => Math.abs(e.pos - h))) : 0;
-  return -foeHp(G2) - foes.length * 6 - (fc ? fc.loss * 1.6 + (fc.dead ? 500 : 0) : 0) - (hp0 - G2.hp) * 1.6 + G2.combat.energy * 0.1 - Math.max(0, near - 1) * 2.5;
+  return -foeHp(G2) - foes.length * 6 - (fc ? fc.loss * 1.6 + (fc.dead ? 500 : 0) : 0) - (hp0 - G2.hp) * 1.6 + G2.combat.energy * 0.1 - 6 * (1 - 1 / Math.max(1, near));
 }
 function bestAction(G) {
   const x = new HS.Combat(G);
@@ -60,11 +60,12 @@ function bestAction(G) {
 }
 function playBattle(G, stats) {
   let actions = 0;
+  const hpStart = G.hp, act = G.act, kind = G.combat.kind;
   while (G.combat && G.combat.phase === 'player') {
     const x = new HS.Combat(G);
     if (x.S.turn > 60) {
       stats.timeouts++;
-      if (process.env.SHOWSTALL) { const line = []; for (let p = 0; p < x.S.len; p++) { const u = x.at(p); line.push(x.S.tiles[p].void ? '#' : u ? (u.kind === 'hero' ? 'H' : u.name.slice(0, 6) + u.hp) : '.'); } console.log('STALL', G.hero, x.S.enc, line.join(' '), 'hand', x.S.hand.map((c) => c.id).join(','), 'hp', G.hp); if (process.env.SHOWSTALL === '2') console.log(x.S.log.slice(-40).map((l) => '    ' + l.t).join('\n')); console.log('  stepBlock:', JSON.stringify(x.stepBlock()), 'targets', x.stepTargets(), 'relics', G.relics.map((r) => r.id).join(','), 'hero st', JSON.stringify(x.hero.st)); console.log('  base score', scoreState(G, G.hp)); for (const p of x.stepTargets()) { const pv = HS.preview(G, (y) => y.step(p)); console.log('  step', p, scoreState(pv.G, G.hp), pv.lines.join(' | '), 'fc', JSON.stringify(HS.forecast(pv.G).lines)); } }
+      if (process.env.SHOWSTALL) { const line = []; for (let p = 0; p < x.S.len; p++) { const u = x.at(p); line.push(x.S.tiles[p].void ? '#' : u ? (u.kind === 'hero' ? 'H' : u.name.slice(0, 6) + u.hp) : '.'); } console.log('STALL', G.hero, x.S.enc, line.join(' '), 'hand', x.S.hand.map((c) => c.id).join(','), 'hp', G.hp); if (process.env.SHOWSTALL === '2') console.log(x.S.log.slice(-40).map((l) => '    ' + l.t).join('\n')); for (const e of x.foes()) console.log('  foe', e.name, 'hp', e.hp, 'block', e.block, 'st', JSON.stringify(e.st), 'intent', x.intentText(e)); x.S.hand.forEach((c, i) => console.log('  card', c.id, JSON.stringify(x.playable(i)), JSON.stringify(x.options(i)))); console.log('  stepBlock:', JSON.stringify(x.stepBlock()), 'targets', x.stepTargets(), 'relics', G.relics.map((r) => r.id).join(','), 'hero st', JSON.stringify(x.hero.st)); console.log('  base score', scoreState(G, G.hp)); x.S.hand.forEach((c, i) => { if (!x.playable(i).ok) return; const d = HS.CARDS[c.id]; const opts = HS.cardTarget(d, c.up) === 'none' ? [null] : x.options(i); for (const o of opts) { const pv = HS.preview(G, (y) => y.play(i, o)); console.log('  try', c.id, JSON.stringify(o), 'score', scoreState(pv.G, G.hp).toFixed(1), 'phase', pv.G.combat.phase, '|', pv.lines.join(' ')); } }); for (const p of x.stepTargets()) { const pv = HS.preview(G, (y) => y.step(p)); console.log('  step', p, scoreState(pv.G, G.hp), pv.lines.join(' | '), 'fc', JSON.stringify(HS.forecast(pv.G).lines)); } }
       G.hp = 0; x.S.phase = 'lost'; break;
     }
     const fc = HS.forecast(G);
@@ -78,6 +79,9 @@ function playBattle(G, stats) {
     else { x.endTurn(); actions = 0; }
     if (G.combat.log.length > 300) G.combat.log.splice(0, G.combat.log.length - 150);
   }
+  const key = act + kind;
+  const b = (stats.battles[key] = stats.battles[key] || { n: 0, lost: 0, turns: 0 });
+  b.n++; b.lost += Math.max(0, hpStart - Math.max(0, G.hp)); b.turns += G.combat.turn;
   HS.endBattle(G);
 }
 function handlePending(G) { while (G.pending) { const o = HS.pendingOptions(G); if (o.length) HS.resolvePending(G, o[0].k); else HS.cancelPending(G); } }
@@ -115,7 +119,7 @@ function playRun(hero, seed, stats) {
 const heroes = ONLY ? [ONLY] : HS.HERO_ORDER;
 const t0 = Date.now();
 for (const hero of heroes) {
-  const stats = { runs: 0, wins: 0, acts: [0, 0, 0, 0], floorSum: 0, errors: 0, timeouts: 0, deaths: {} };
+  const stats = { runs: 0, wins: 0, acts: [0, 0, 0, 0], floorSum: 0, errors: 0, timeouts: 0, deaths: {}, battles: {} };
   for (let s = 0; s < RUNS; s++) {
     try {
       const G = playRun(hero, s, stats);
@@ -132,5 +136,6 @@ for (const hero of heroes) {
   const top = Object.entries(stats.deaths).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} x${v}`).join('; ');
   console.log(`${hero}: runs ${stats.runs}, wins ${stats.wins}, reached act2 ${stats.acts[2] + stats.acts[3]}, act3 ${stats.acts[3]}, avg floor ${(stats.floorSum / Math.max(1, stats.runs)).toFixed(1)}, errors ${stats.errors}, timeouts ${stats.timeouts}`);
   console.log(`  deaths: ${top}`);
+  console.log('  per battle (HP lost / turns): ' + Object.keys(stats.battles).sort().map((k) => { const v = stats.battles[k]; return `${k} ${(v.lost / v.n).toFixed(1)}/${(v.turns / v.n).toFixed(1)} (n${v.n})`; }).join(', '));
 }
 console.log(`done in ${((Date.now() - t0) / 1000).toFixed(1)}s`);

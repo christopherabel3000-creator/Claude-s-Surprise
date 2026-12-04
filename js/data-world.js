@@ -12,6 +12,7 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
       deck: ['w_strike', 'w_strike', 'w_strike', 'w_strike', 'w_guard', 'w_guard', 'w_guard', 'w_guard', 'w_bash', 'w_hook'],
       style: 'Control the line. Push, pull and slam enemies into walls, into each other, and over the edge.',
       blurb: 'A knight of the last Order, with a tower shield and a hooked chain. She holds her ground and makes the span itself her weapon. Pushing an enemy into a wall or another unit deals impact damage, and pushing one off the edge sends it into the Hollow.',
+      epilogue: 'Your shield stays at the foot of the Keystone, where the next Warden will find it. You hope they keep the chain oiled.',
       intro: 'You are the last Warden still sworn to the Spans. Your shield is dented and your chain is old, but the bridges are falling, and somebody has to walk to the Keystone and find out why.',
     },
     duelist: {
@@ -19,6 +20,7 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
       deck: ['d_strike', 'd_strike', 'd_strike', 'd_strike', 'd_guard', 'd_guard', 'd_guard', 'd_guard', 'd_lunge', 'd_vault'],
       style: 'Never stand still. Every tile you move builds Momentum, which your finishing moves spend.',
       blurb: 'A wandering blade who fights in motion. His free step covers 2 tiles. Every tile he moves builds Momentum, and his strongest attacks spend it. He vaults over enemies, dashes along the line, and dodges blows with Evasion.',
+      epilogue: 'For the first time in years, you stand perfectly still. It is not so bad.',
       intro: 'You have crossed a hundred spans with nothing but a blade and good footing. Now the spans are crumbling behind you. The only way left is inward, to the Keystone.',
     },
     ember: {
@@ -26,6 +28,7 @@ var HS = (typeof HS !== 'undefined' && HS) || {};
       deck: ['e_spark', 'e_spark', 'e_spark', 'e_spark', 'e_guard', 'e_guard', 'e_guard', 'e_guard', 'e_firebomb', 'e_smolder'],
       style: 'Fight from range and set the span alight. Burn deals damage every turn and ignores block.',
       blurb: 'A keeper of the old lamps who turns their fire into a weapon. She strikes from range, lobs firebombs onto tiles, and burns enemies down. Her Ashwalker Boots let her stand in her own flames unharmed, but she has the least health of the three.',
+      epilogue: 'The last fire of the old lamps goes into the Keystone with you. Across the world, every lamp you ever tended flickers back to life.',
       intro: 'You tended the lamps of the outer spans for twenty years. One by one they have gone out. You have taken the last of their fire with you, and you mean to carry it to the Keystone.',
     },
   };

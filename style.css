@@ -35,6 +35,11 @@ button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0
 .title .tag { color: var(--muted); font-size: 1.05em; max-width: 30em; margin: .3em auto 1em; }
 .title .col { max-width: 420px; margin: 0 auto; }
 .title .col button { text-align: center; }
+.art { display: flex; justify-content: center; gap: 5px; margin-top: 2.2em; height: 26px; align-items: flex-end; }
+.art span { width: 26px; height: 14px; border-radius: 3px; background: #2b3545; box-shadow: 0 6px 14px rgba(0, 0, 0, .6); }
+.art .a0 { background: transparent; box-shadow: none; }
+.art .a2 { height: 22px; background: var(--accent); box-shadow: 0 0 18px rgba(242, 164, 75, .7); }
+.art + h1 { margin-top: .5em; }
 
 .runbar { background: var(--panel); border-radius: 8px; padding: .5em .7em; color: var(--muted); }
 .news { background: #182419; border-left: 4px solid var(--good); padding: .6em .8em; border-radius: 6px; }
